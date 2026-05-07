@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categories — ENGINE Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="admin-body">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <a href="{{ url_for('categories.home') }}" class="sidebar-logo">ENGINE</a>
+
+    <div class="sidebar-label">Catalogue</div>
+    <a href="{{ url_for('categories.add_categories') }}">＋ Add Category</a>
+    <a href="{{ url_for('categories.view_categories') }}" class="active">≡ All Categories</a>
+
+    <div class="sidebar-label">Store</div>
+    <a href="{{ url_for('categories.home') }}">🏠 Home</a>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for cat, message in messages %}
+          <div class="flash">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="page-header">
+        <h1 class="page-title">All Categories</h1>
+        <a href="{{ url_for('categories.add_categories') }}" class="btn-add">+ Add Category</a>
+    </div>
+
+    <div class="table-card">
+        {% if categories %}
+
+        <div class="table-top">
+            <span class="table-count">{{ categories | length }} categories total</span>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Slug</th>
+                    <th>Type</th>
+                    <th>Parent</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for category, indent in ordered_categories %}
+                <tr>
+                    <td><strong>{{ indent }}{{ category.name }}</strong></td>
+                    <td><span class="slug-text">{{ category.slug }}</span></td>
+                    <td>
+                        {% if category.parent_id %}
+                            <span class="badge badge-sub">Sub</span>
+                        {% else %}
+                            <span class="badge badge-main">Main</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if category.parent_id %}
+                            {% for cat in categories %}
+                                {% if cat.id == category.parent_id %}
+                                    {{ cat.name }}
+                                {% endif %}
+                            {% endfor %}
+                        {% else %}
+                            <span style="color: var(--gray);">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <a href="{{ url_for('categories.add_categories') }}" class="btn-edit">Edit</a>
+                            <button class="btn-delete" onclick="deleteCategory('{{ category.id }}', '{{ category.name }}')">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% else %}
+        <div class="empty-state">
+            <h3>No categories yet</h3>
+            <p>Start by adding your first category.</p>
+            <a href="{{ url_for('categories.add_categories') }}">+ Add Category</a>
+        </div>
+        {% endif %}
+    </div>
+
+</main>
+
+<script>
+    function deleteCategory(categoryId, categoryName) {
+        if (confirm(`Delete "${categoryName}"? This action cannot be undone.`)) {
+            fetch(`{{ url_for('categories.remove_category', id='') }}${categoryId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                if (response.ok || response.status === 302) {
+                    window.location.reload();
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+    }
+</script>
+
+</body>
+</html>

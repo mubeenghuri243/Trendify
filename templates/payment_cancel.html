@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Cancelled - ENGINE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .cancel-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 60vh;
+            padding: 40px 20px;
+        }
+
+        .cancel-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 50px;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .cancel-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .cancel-card h1 {
+            font-size: 32px;
+            color: #dc3545;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .cancel-card p {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .btn-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #545b62;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">FREE SHIPPING ON ORDERS ABOVE PKR 5,000</div>
+
+<!-- NAVBAR -->
+<nav>
+    <ul class="nav-links">
+        <li><a href="#" class="sale">Sale</a></li>
+        <li><a href="#">New In</a></li>
+
+        {% for category in categories %}
+            {% if not category.parent_id %}
+            <li>
+                <a href="#" onclick="toggleDropdown(this)">{{ category.name }}</a>
+                {% set sub_cats = categories | selectattr('parent_id', 'equalto', category.id) | list %}
+                {% if sub_cats %}
+                <div class="dropdown">
+                    <div class="dropdown-section">
+                        <h4>{{ category.name }}</h4>
+                        {% for sub in sub_cats %}
+                        <div class="dropdown-item">
+                            <a href="#" onclick="toggleSub(this)">{{ sub.name }}</a>
+                            {% set sub_sub_cats = categories | selectattr('parent_id', 'equalto', sub.id) | list %}
+                            {% if sub_sub_cats %}
+                            <ul class="sub-dropdown">
+                                {% for sub_sub in sub_sub_cats %}
+                                <li><a href="{{ url_for('categories.view_category', id=sub_sub.id) }}">{{ sub_sub.name }}</a></li>
+                                {% endfor %}
+                            </ul>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                        <a href="{{ url_for('categories.view_categories') }}" style="color: var(--red); margin-top:8px;">View All</a>
+                    </div>
+                </div>
+                {% endif %}
+            </li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+
+    <a href="{{ url_for('categories.home') }}" class="logo">ENGINE</a>
+
+    <div class="nav-right">
+        <div class="search-bar">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+            </svg>
+            <input type="text" placeholder="Search...">
+        </div>
+        <a href="{{ url_for('cart.add_cart_items') }}" class="cart-icon">
+            🛒
+            <span class="cart-count">{{ cart_count }}</span>
+        </a>
+        {% if session.get('id') %}
+            <a href="{{ url_for('users.user_profile', id=session.get('id')) }}" class="user-icon" title="Profile">👤</a>
+            <a href="{{ url_for('users.logout') }}" class="logout-btn" style="margin-left: 10px; padding: 8px 16px; background: #667eea; color: white; border-radius: 4px; text-decoration: none; font-size: 12px;">Logout</a>
+        {% else %}
+            <a href="{{ url_for('users.login') }}" class="login-btn" style="padding: 8px 16px; background: #667eea; color: white; border-radius: 4px; text-decoration: none; font-size: 12px;">Login</a>
+        {% endif %}
+    </div>
+</nav>
+
+<!-- FLASH MESSAGES -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-messages">
+    {% for category, message in messages %}
+      <div class="flash">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<div class="cancel-container">
+    <div class="cancel-card">
+        <div class="cancel-icon">✕</div>
+        <h1>Payment Cancelled</h1>
+        <p>Your payment was not completed. No charges have been made to your account. Please try again or contact support for help.</p>
+        
+        <div class="btn-container">
+            <a href="{{ url_for('cart.add_cart_items') }}" class="btn btn-primary">Back to Cart</a>
+            <a href="{{ url_for('categories.home') }}" class="btn btn-secondary">Back to Home</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

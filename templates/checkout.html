@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - ENGINE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px;
+        }
+
+        header {
+            background: white;
+            color: #333;
+            padding: 40px 0;
+            margin-bottom: 40px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        header p {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .form-card {
+            background: white;
+            padding: 32px;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .form-card h2 {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-card h3 {
+            font-size: 16px;
+            margin-bottom: 16px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .contact-info {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #555;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: 'Montserrat', sans-serif;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #333;
+            box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .phone-input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .phone-input-group input {
+            margin-bottom: 12px;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+            color: #555;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .checkbox-label input {
+            width: auto;
+            margin-right: 8px;
+            cursor: pointer;
+        }
+
+        .radio-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-bottom: 12px;
+            transition: background-color 0.2s;
+        }
+
+        .radio-label:hover {
+            background-color: #f9f9f9;
+        }
+
+        .radio-label input[type="radio"] {
+            width: auto;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .shipping-option,
+        .payment-option {
+            margin-bottom: 16px;
+        }
+
+        .shipping-name,
+        .payment-name {
+            flex: 1;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .shipping-price {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .payment-notice {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 16px;
+        }
+
+        .payment-redirect {
+            font-size: 12px;
+            color: #999;
+            margin: 8px 0 16px 0;
+        }
+
+        .payment-icons {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .payment-icons img {
+            height: 20px;
+            width: auto;
+        }
+
+        .pay-button {
+            width: 100%;
+            background: #000;
+            color: white;
+            padding: 14px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 24px;
+            transition: background 0.3s;
+        }
+
+        .pay-button:hover {
+            background: #333;
+        }
+
+        .checkout-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: start;
+        }
+
+        .form-section {
+            flex: 1;
+        }
+
+        .summary-section {
+            background: white;
+            padding: 32px;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid #e0e0e0;
+            position: sticky;
+            top: 20px;
+        }
+
+        .summary-section h2 {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .cart-items-list {
+            margin-bottom: 16px;
+            padding-right: 8px;
+        }
+
+        .cart-item {
+            display: flex;
+            flex-direction: row;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .item-image {
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #ffffff;
+            border-radius: 8px;
+            flex-shrink: 0;
+            border: 1px solid #eee;
+        }
+
+        .item-details {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            padding-left: 8px;
+        }
+
+        .item-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #222;
+            margin-bottom: 4px;
+            line-height: 1.1;
+        }
+
+        .item-qty {
+            font-size: 12px;
+            color: #999;
+            font-weight: 400;
+            margin-top: 0;
+        }
+
+        .item-price {
+            margin-left: auto;
+            font-weight: bold;
+        }
+
+        .scroll-hint {
+            font-size: 12px;
+            color: #999;
+            text-align: center;
+            padding: 8px;
+            background: #f9f9f9;
+            border-radius: 3px;
+            margin-top: 8px;
+        }
+
+        .summary-divider {
+            height: 1px;
+            background: #e0e0e0;
+            margin: 16px 0;
+        }
+
+        .discount-section {
+            margin-bottom: 16px;
+        }
+
+        .discount-section label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .discount-input-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .discount-input-group input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .apply-btn {
+            padding: 10px 16px;
+            background: white;
+            color: #333;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .apply-btn:hover {
+            background: #f5f5f5;
+        }
+
+        .price-breakdown {
+            margin-bottom: 12px;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            padding: 6px 0;
+            color: #555;
+        }
+
+        .price-value {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .shipping-free {
+            color: #27ae60;
+            font-weight: 500;
+        }
+
+        .total-section {
+            display: flex;
+            justify-content: space-between;
+            font-size: 16px;
+            font-weight: 600;
+            color: #000;
+            padding-top: 8px;
+        }
+
+        .total-amount {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        @media (max-width: 1024px) {
+            .checkout-container {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+            
+            .summary-section {
+                position: static;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+        }
+        .item-image {
+            overflow: visible;
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">FREE SHIPPING ON ORDERS ABOVE PKR 5,000</div>
+
+<!-- NAVBAR -->
+<nav>
+    <ul class="nav-links">
+        <li><a href="#" class="sale">Sale</a></li>
+        <li><a href="#">New In</a></li>
+
+        {% for category in categories %}
+            {% if not category.parent_id %}
+            <li>
+                <a href="#" onclick="toggleDropdown(this)">{{ category.name }}</a>
+                {% set sub_cats = categories | selectattr('parent_id', 'equalto', category.id) | list %}
+                {% if sub_cats %}
+                <div class="dropdown">
+                    <div class="dropdown-section">
+                        <h4>{{ category.name }}</h4>
+                        {% for sub in sub_cats %}
+                        <div class="dropdown-item">
+                            <a href="#" onclick="toggleSub(this)">{{ sub.name }}</a>
+                            {% set sub_sub_cats = categories | selectattr('parent_id', 'equalto', sub.id) | list %}
+                            {% if sub_sub_cats %}
+                            <ul class="sub-dropdown">
+                                {% for sub_sub in sub_sub_cats %}
+                                <li><a href="{{ url_for('categories.view_category', id=sub_sub.id) }}">{{ sub_sub.name }}</a></li>
+                                {% endfor %}
+                            </ul>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                        <a href="{{ url_for('categories.view_categories') }}" style="color: var(--red); margin-top:8px;">View All</a>
+                    </div>
+                </div>
+                {% endif %}
+            </li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+
+    <a href="{{ url_for('categories.home') }}" class="logo">ENGINE</a>
+
+    <div class="nav-right">
+        <div class="search-bar">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+            </svg>
+            <input type="text" placeholder="Search...">
+        </div>
+        <a href="{{ url_for('cart.add_cart_items') }}" class="cart-icon">
+            🛒
+            <span class="cart-count">{{ cart_count }}</span>
+        </a>
+        {% if session.get('id') %}
+            <a href="{{ url_for('users.user_profile', id=session.get('id')) }}" class="user-icon" title="Profile">👤</a>
+            <a href="{{ url_for('users.logout') }}" class="logout-btn" style="margin-left: 10px; padding: 8px 16px; background: #667eea; color: white; border-radius: 4px; text-decoration: none; font-size: 12px;">Logout</a>
+        {% else %}
+            <a href="{{ url_for('users.login') }}" class="login-btn" style="padding: 8px 16px; background: #667eea; color: white; border-radius: 4px; text-decoration: none; font-size: 12px;">Login</a>
+        {% endif %}
+    </div>
+</nav>
+
+<!-- FLASH MESSAGES -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-messages">
+    {% for category, message in messages %}
+      <div class="flash">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<header>
+    <div class="container">
+        <h1>Checkout</h1>
+        <p>Complete your order</p>
+    </div>
+</header>
+
+<div class="container">
+    <div class="checkout-container">
+        <!-- LEFT SIDE - FORM -->
+        <div class="form-section">
+            <!-- CONTACT -->
+            <div class="form-card">
+                <h2>Contact</h2>
+                <div class="form-group">
+                    <label for="email">Email or mobile number</label>
+                    <input type="email" id="email" name="email" placeholder="Enter your email or mobile number" required>
+                </div>
+            </div>
+
+            <!-- DELIVERY -->
+            <div class="form-card">
+                <h2>Delivery</h2>
+                <form method="POST" action="{{ url_for('checkout.save_address') }}">
+                    <div class="form-group">
+                        <label for="country">Country/Region</label>
+                        <select id="country" name="country">
+                            <option value="Pakistan" selected>Pakistan</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="first_name">First name</label>
+                            <input type="text" id="first_name" name="first_name" placeholder="Muhammad">
+                        </div>
+                        <div class="form-group">
+                            <label for="last_name">Last name</label>
+                            <input type="text" id="last_name" name="last_name" placeholder="Ghazi">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address_line">Address</label>
+                        <input type="text" id="address_line" name="address_line" placeholder="sattaltown" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="apartment">Apartment, suite, etc. (optional)</label>
+                        <input type="text" id="apartment" name="apartment" placeholder="">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="city">City</label>
+                            <input type="text" id="city" name="city" placeholder="Gujranwala" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="postal_code">Postal code (optional)</label>
+                            <input type="text" id="postal_code" name="postal_code" placeholder="">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Phone</label>
+                        <div class="phone-input-group">
+                            <input type="text" id="phone" name="phone" placeholder="0343-1665069">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="save_phone">
+                                <span>Save this information for next time</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- SHIPPING METHOD -->
+                    <div class="form-card" style="margin-top: 30px; padding: 20px;">
+                        <h3>Shipping method</h3>
+                        <div class="shipping-option">
+                            <label class="radio-label">
+                                <input type="radio" name="shipping" value="standard" checked>
+                                <span class="shipping-name">Standard</span>
+                                <span class="shipping-price">FREE</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- PAYMENT -->
+                    <div class="form-card" style="margin-top: 20px; padding: 20px;">
+                        <h3>Payment</h3>
+                        <p class="payment-notice">All transactions are secure and encrypted.</p>
+                        
+                        <div class="payment-option">
+                            <label class="radio-label">
+                                <input type="radio" name="payment" value="card" checked>
+                                <span class="payment-name">Debit · Credit Card</span>
+                                <span class="payment-icons">
+                                    <span style="background:#1a1f71; color:white; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:bold;">VISA</span>
+                                    <span style="background:#eb001b; color:white; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:bold;">MC</span>
+                                </span>
+                            </label>
+                        </div>
+
+                        <p class="payment-redirect">You'll be redirected to Debit · Credit Card to complete your purchase.</p>
+
+                        <div class="payment-option">
+                            <label class="radio-label">
+                                <input type="radio" name="payment" value="cod">
+                                <span class="payment-name">Cash on Delivery (COD)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- BILLING ADDRESS -->
+                    <div class="form-card" style="margin-top: 20px; padding: 20px;">
+                        <h3>Billing address</h3>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="same_as_shipping" checked>
+                            <span>Same as shipping address</span>
+                        </label>
+                    </div>
+
+                    <!-- PAY NOW BUTTON -->
+                    <button type="submit" class="pay-button">Pay now</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- RIGHT SIDE - CART SUMMARY -->
+        <aside class="summary-section">
+            <h2>Order Summary</h2>
+
+            <div class="cart-items-list">
+                {% for cart_item in cart_items %}
+                <div class="cart-item">
+                    <div class="item-image">
+                        {% set primary_image = None %}
+                        {% set all_images = [] %}
+                        {% for img in cart_item.variant.product_images %}
+                            {% if img.is_primary %}
+                                {% set primary_image = img %}
+                            {% endif %}
+                            {% set _ = all_images.append(img) %}
+                        {% endfor %}
+
+                        {% if primary_image is none and all_images %}
+                            {% set primary_image = all_images[0] %}
+                        {% endif %}
+
+                        {% if primary_image and primary_image.image_url %}
+                            <div style="position:relative; display:inline-block;" class="item-image">
+                                <img src="{{ primary_image.image_url | normalize_image_url }}" alt="{{ cart_item.variant.product.product_name }}" title="{{ primary_image.image_url | normalize_image_url }}" style="width:80px; height:80px; object-fit:cover; border-radius:8px; border:1px solid #eee;" onerror="this.src='https://via.placeholder.com/250x250?text={{ cart_item.variant.product.product_name }}'">
+                                <span style="position:absolute; top:-10px; right:-10px; background:#333; color:white; border-radius:50%; width:24px; height:24px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:bold; z-index:10;">{{ cart_item.quantity }}</span>
+                            </div>
+                        {% else %}
+                            <div style="position:relative; display:inline-block;" class="item-image">
+                                <img src="https://via.placeholder.com/250x250?text={{ cart_item.variant.product.product_name }}" alt="{{ cart_item.variant.product.product_name }}">
+                                <span style="position:absolute; top:-10px; right:-10px; background:#333; color:white; border-radius:50%; width:24px; height:24px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:bold; z-index:10;">{{ cart_item.quantity }}</span>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="item-details">
+                        <div class="item-name">{{ cart_item.variant.product.product_name }}</div>
+                        <div class="item-qty">
+                            {% if cart_item.variant.color or cart_item.variant.size %}
+                                {{ cart_item.variant.color }}{% if cart_item.variant.color and cart_item.variant.size %} / {% endif %}{{ cart_item.variant.size }}
+                            {% else %}
+                                Qty: {{ cart_item.quantity }}
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="item-price">Rs {{ (cart_item.variant.price * cart_item.quantity) | int }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="summary-divider"></div>
+
+            <div class="discount-section">
+                <label for="discount">Discount code</label>
+                <div class="discount-input-group">
+                    <input id="discount" type="text" placeholder="Discount code">
+                    <button class="apply-btn">Apply</button>
+                </div>
+            </div>
+
+            {% set total_qty = cart_items|sum(attribute='quantity') %}
+            <div class="price-breakdown">
+                <div class="price-row">
+                    <div>Subtotal · {{ total_qty }} items</div>
+                    <div class="price-value">Rs {{ total_amount | int }}</div>
+                </div>
+                <div class="price-row">
+                    <div>Shipping</div>
+                    <div class="shipping-free">FREE</div>
+                </div>
+            </div>
+
+            <div class="total-section">
+                <div>Total</div>
+                <div class="total-amount">Rs {{ total_amount | int }}</div>
+            </div>
+        </aside>
+    </div>
+</div>
+
+</body>
+</html></content>
+<parameter name="filePath">d:\Trendify – E-commerce Web Application\templates\checkout.html

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory List</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f6fb;
+            margin: 0;
+            padding: 0;
+        }
+
+        .page {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            margin: 0;
+            color: #111827;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .btn-primary {
+            background: #4338ca;
+            color: white;
+        }
+
+        .card {
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+            padding: 24px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 16px 14px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            color: #374151;
+            font-size: 14px;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+        }
+
+        td {
+            color: #4b5563;
+            font-size: 15px;
+        }
+
+        .link {
+            color: #4338ca;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .empty {
+            padding: 40px 20px;
+            color: #6b7280;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            table, thead, tbody, th, td, tr {
+                display: block;
+            }
+
+            th {
+                display: none;
+            }
+
+            td {
+                padding: 12px;
+                position: relative;
+            }
+
+            td::before {
+                content: attr(data-label);
+                display: block;
+                font-weight: 700;
+                margin-bottom: 8px;
+                color: #374151;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page">
+
+    <div class="header">
+        <h1>Product Inventory</h1>
+
+        <a href="{{ url_for('products.add_product_inventory') }}" class="btn btn-primary">
+            Add Inventory
+        </a>
+    </div>
+
+    <div class="card">
+
+        {% if product_inventories %}
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Inventory ID</th>
+                    <th>Variant ID</th>
+                    <th>Stock Quantity</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in product_inventories %}
+
+                <tr>
+                    <td data-label="Inventory ID">{{ item.id }}</td>
+
+                    <td data-label="Variant ID">{{ item.p_variants_id }}</td>
+
+                    <td data-label="Stock Quantity">{{ item.stock_quantity }}</td>
+
+                    <td data-label="Actions">
+
+                        <!-- VIEW -->
+                        <a class="link" href="{{ url_for('products.view_product_inventory', id=item.id) }}">
+                            View
+                        </a>
+
+                        <!-- DELETE -->
+                        <form action="{{ url_for('products.remove_product_inventory', id=item.id) }}"
+                              method="POST"
+                              style="display:inline;">
+
+                            <button type="submit"
+                                    style="margin-left:10px; color:red; border:none; background:none; cursor:pointer;">
+                                Delete
+                            </button>
+
+                        </form>
+
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        {% else %}
+
+            <div class="empty">
+                No inventory records found yet. Add a new inventory record to get started.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

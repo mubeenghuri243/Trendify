@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Successful - ENGINE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .success-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 60vh;
+            padding: 40px 20px;
+        }
+
+        .success-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            padding: 42px 36px;
+            max-width: 760px;
+            text-align: center;
+        }
+
+        .success-icon {
+            width: 96px;
+            height: 96px;
+            margin: 0 auto 18px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e6fff0 0%, #d8f5e6 100%);
+            box-shadow: 0 6px 18px rgba(40,167,69,0.08);
+        }
+        .success-icon svg { width: 48px; height: 48px; }
+
+        .success-card h1 {
+            font-size: 32px;
+            color: #28a745;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .success-card p {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .reference-box {
+            background: #ffffff;
+            border: 1px solid #eef2f5;
+            border-radius: 8px;
+            padding: 14px 16px;
+            margin-bottom: 22px;
+            text-align: left;
+        }
+
+        .reference-label {
+            font-size: 12px;
+            color: #8a8f93;
+            font-weight: 700;
+            margin-bottom: 6px;
+            letter-spacing: 0.6px;
+        }
+
+        .reference-id {
+            font-size: 14px;
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <title>Payment Successful - ENGINE</title>
+                <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+                <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+                <style>
+                    * {
+                        margin: 0;
+                        padding: 0;
+                        box-sizing: border-box;
+                    }
+
+                    body {
+                        font-family: 'Montserrat', sans-serif;
+                        background-color: #f5f5f5;
+                        color: #333;
+                    }
+
+                    .container {
+                        max-width: 1200px;
+                        margin: 0 auto;
+                        padding: 20px;
+                    }
+
+                    .success-container {
+                        display: flex;
+                        justify-content: center;
+                        align-items: center;
+                        min-height: 60vh;
+                        padding: 40px 20px;
+                    }
+
+                    .success-card {
+                        background: white;
+                        border-radius: 12px;
+                        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+                        padding: 50px;
+                        max-width: 700px;
+                        text-align: center;
+                    }
+
+                    .success-icon {
+                        font-size: 80px;
+                        margin-bottom: 20px;
+                    }
+
+                    .success-card h1 {
+                        font-size: 32px;
+                        color: #28a745;
+                        margin-bottom: 15px;
+                        font-weight: 600;
+                    }
+
+                    .success-card p {
+                        font-size: 16px;
+                        color: #666;
+                        margin-bottom: 25px;
+                        line-height: 1.6;
+                    }
+
+                    .reference-box {
+                        background: #f8f9fa;
+                        border: 2px solid #28a745;
+                        border-radius: 8px;
+                        padding: 15px;
+                        margin-bottom: 30px;
+                    }
+
+                    .reference-label {
+                        font-size: 12px;
+                        color: #666;
+                        font-weight: 600;
+                        margin-bottom: 8px;
+                    }
+
+                    .reference-id {
+                        font-size: 18px;
+                        color: #333;
+                        font-weight: 600;
+                        font-family: 'Courier New', monospace;
+                        word-break: break-all;
+                    }
+
+                    .btn-container {
+                        display: flex;
+                        gap: 15px;
+                        justify-content: center;
+                    }
+
+                    .btn {
+                        padding: 12px 30px;
+                        border: none;
+                        border-radius: 8px;
+                        cursor: pointer;
+                        text-decoration: none;
+                        font-size: 16px;
+                        font-weight: 600;
+                        transition: all 0.3s ease;
+                        display: inline-block;
+                    }
+
+                    .btn-primary {
+                        background: #28a745;
+                        color: white;
+                    }
+
+                    .btn-primary:hover {
+                        background: #218838;
+                        transform: translateY(-2px);
+                        box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+                    }
+
+                    .btn-secondary {
+                        background: #6c757d;
+                        color: white;
+                    }
+
+                    .btn-secondary:hover {
+                        background: #545b62;
+                        transform: translateY(-2px);
+                    }
+                </style>
+            </head>
+            <body>
+
+            <!-- TOP BAR -->
+            <div class="top-bar">FREE SHIPPING ON ORDERS ABOVE PKR 5,000</div>
+
+            <!-- NAVBAR -->
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="#" class="sale">Sale</a></li>
+                    <li><a href="#">New In</a></li>
+
+                    {% for category in categories %}
+                        {% if not category.parent_id %}
+                        <li>
+                            <a href="#" onclick="toggleDropdown(this)">{{ category.name }}</a>
+                            {% set sub_cats = categories | selectattr('parent_id', 'equalto', category.id) | list %}
+                            {% if sub_cats %}
+                            <div class="dropdown">
+                                <div class="dropdown-section">
+                                    <h4>{{ category.name }}</h4>
+                                    {% for sub in sub_cats %}
+                                    <div class="dropdown-item">
+                                        <a href="#" onclick="toggleSub(this)">{{ sub.name }}</a>
+                                        {% set sub_sub_cats = categories | selectattr('parent_id', 'equalto', sub.id) | list %}
+                                        {% if sub_sub_cats %}
+                                        <ul class="sub-dropdown">
+                                            {% for sub_sub in sub_sub_cats %}
+                                            <li><a href="{{ url_for('categories.view_category', id=sub_sub.id) }}">{{ sub_sub.name }}</a></li>
+                                            {% endfor %}
+                                        </ul>
+                                        {% endif %}
+                                    </div>
+                                    {% endfor %}
+                                    <a href="{{ url_for('categories.view_categories') }}" style="color: var(--red); margin-top:8px;">View All</a>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                </ul>
+
+                <a href="{{ url_for('categories.home') }}" class="logo">ENGINE</a>
+
+                <div class="nav-right">
+                    <div class="search-bar">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                        </svg>
+                        <input type="text" placeholder="Search...">
+                    </div>
+                    <a href="{{ url_for('cart.add_cart_items') }}" class="cart-icon">
+                        🛒
+                        <span class="cart-count">{{ cart_count }}</span>
+                    </a>
+                    {% if session.get('id') %}
+                        <a href="{{ url_for('users.user_profile', id=session.get('id')) }}" class="user-icon" title="Profile">👤</a>
+                        <a href="{{ url_for('users.logout') }}" class="logout-btn" style="margin-left: 10px; padding: 8px 16px; background: #667eea; color: white; border-radius: 4px; text-decoration: none; font-size: 12px;">Logout</a>
+                    {% else %}
+                        <a href="{{ url_for('users.login') }}" class="login-btn" style="padding: 8px 16px; background: #667eea; color: white; border-radius: 4px; text-decoration: none; font-size: 12px;">Login</a>
+                    {% endif %}
+                </div>
+            </nav>
+
+            <!-- FLASH MESSAGES -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+              <div class="flash-messages">
+                {% for category, message in messages %}
+                  <div class="flash">{{ message }}</div>
+                {% endfor %}
+              </div>
+              {% endif %}
+            {% endwith %}
+
+            <div class="success-container">
+                <div class="success-card">
+                    <div class="success-icon">✅</div>
+                    <h1>Payment Successful!</h1>
+                    <p>Your payment has been processed successfully. Thank you for your purchase!</p>
+        
+                    <div class="reference-box">
+                        <div class="reference-label">TRANSACTION REFERENCE</div>
+                        <div class="reference-id">{{ session_id }}</div>
+                    </div>
+
+                    {% if total_amount %}
+                    <div class="reference-box">
+                        <div class="reference-label">TOTAL AMOUNT</div>
+                        <div class="reference-id">PKR {{ "{:,}".format(total_amount | int) }}</div>
+                    </div>
+                    {% endif %}
+
+                    {% if order %}
+                    <div class="reference-box">
+                        <div class="reference-label">ORDER DETAILS</div>
+                        <div style="text-align: left; margin-top: 10px;">
+                            <p><strong>Order ID:</strong> {{ order.order_id }}</p>
+                            <p><strong>Status:</strong> {{ order.status }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if order_items %}
+                    <div class="reference-box">
+                        <div class="reference-label">ORDER ITEMS</div>
+                        <div style="text-align: left; margin-top: 10px;">
+                            {% for item in order_items %}
+                            <p><strong>Item {{ loop.index }}:</strong> Quantity: {{ item.quantity }}, Price: PKR {{ "{:,}".format(item.price | int) }}</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if payments %}
+                    <div class="reference-box">
+                        <div class="reference-label">PAYMENT DETAILS</div>
+                        <div style="text-align: left; margin-top: 10px;">
+                            <p><strong>Transaction ID:</strong> {{ payments.transaction_id }}</p>
+                            <p><strong>Payment Method:</strong> {{ payments.payment_methods }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="btn-container">
+                        <a href="{{ url_for('categories.home') }}" class="btn btn-primary">Back to Home</a>
+                    </div>
+                </div>
+            </div>
+
+            </body>
+            </html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Product Inventory</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f6fb; margin: 0; padding: 0; }
+        .page { max-width: 900px; margin: 40px auto; padding: 24px; }
+        .card { background: white; border-radius: 18px; box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08); padding: 28px; }
+        h1 { margin: 0 0 12px; color: #111827; }
+        p { margin: 0 0 20px; color: #4b5563; }
+        .form-group { margin-bottom: 18px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #1f2937; }
+        input, select { width: 100%; padding: 12px 14px; border: 1px solid #d1d5db; border-radius: 12px; font-size: 15px; }
+        .hint { margin-top: 6px; color: #6b7280; font-size: 13px; }
+        .actions { margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap; }
+        .btn { display: inline-block; padding: 12px 24px; border-radius: 12px; font-weight: 700; text-decoration: none; border: none; cursor: pointer; }
+        .btn-primary { background: #4338ca; color: white; }
+        .btn-secondary { background: #e5e7eb; color: #111827; }
+        .note { margin-top: 18px; padding: 16px; background: #eef2ff; border-radius: 12px; color: #3730a3; }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="card">
+            <h1>Add Product Inventory</h1>
+            <p>Use this form to store quantity information for a product variant. The backend will save the stock quantity to the inventory table.</p>
+            <form method="POST" action="{{ url_for('products.add_product_inventory') }}">
+                <div class="form-group">
+                    <label for="p_variants_id">Product Variant ID</label>
+                    <input type="text" id="p_variants_id" name="p_variants_id" placeholder="Enter product variant ID" required>
+                    <div class="hint">This should match the variant ID from the product variants table.</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="stock_quantity">Stock Quantity</label>
+                    <input type="number" id="stock_quantity" name="stock_quantity" min="0" placeholder="Enter quantity in stock" required>
+                    <div class="hint">Use a whole number value so inventory can be displayed correctly.</div>
+                </div>
+
+                <div class="actions">
+                    <button type="submit" class="btn btn-primary">Save Inventory</button>
+                    <a href="{{ url_for('products.view_product_inventories') }}" class="btn btn-secondary">View Inventory List</a>
+                </div>
+            </form>
+            <div class="note">
+                If your backend route is not yet configured for GET, you can still use this template later after adding a GET route that renders this page.
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ENGINE - Western Wear</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">FREE SHIPPING ON ORDERS ABOVE PKR 5,000</div>
+
+<!-- NAVBAR -->
+<nav>
+    <ul class="nav-links">
+        <li><a href="#" class="sale">Sale</a></li>
+        <li><a href="#">New In</a></li>
+
+        {% for category in categories %}
+            {% if not category.parent_id %}
+            <li>
+                <a href="#" onclick="toggleDropdown(this)">{{ category.name }}</a>
+                {% set sub_cats = categories | selectattr('parent_id', 'equalto', category.id) | list %}
+                {% if sub_cats %}
+                <div class="dropdown">
+                    <div class="dropdown-section">
+                        <h4>{{ category.name }}</h4>
+                        {% for sub in sub_cats %}
+                        <div class="dropdown-item">
+                            <a href="#" onclick="toggleSub(this)">{{ sub.name }}</a>
+                            {% set sub_sub_cats = categories | selectattr('parent_id', 'equalto', sub.id) | list %}
+                            {% if sub_sub_cats %}
+                            <ul class="sub-dropdown">
+                                {% for sub_sub in sub_sub_cats %}
+                                <li><a href="{{ url_for('categories.view_category', id=sub_sub.id) }}">{{ sub_sub.name }}</a></li>
+                                {% endfor %}
+                            </ul>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                        <a href="{{ url_for('products.view_product_by_category', category_id=category.id) }}" style="color: var(--red); margin-top:8px;">View All</a>
+                    </div>
+                </div>
+                {% endif %}
+            </li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+
+    <a href="{{ url_for('categories.home') }}" class="logo">ENGINE</a>
+
+    <div class="nav-right">
+        <div class="search-bar">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+            </svg>
+            <input type="text" placeholder="Search...">
+        </div>
+        <a href="{{ url_for('cart.add_cart_items') }}" class="cart-icon">
+            🛒
+            <span class="cart-count">{{ cart_count }}</span>
+        </a>
+        {% if session.get('id') %}
+            <a href="{{ url_for('users.user_profile', id=session.get('id')) }}" class="user-icon" title="Profile">👤</a>
+            <a href="{{ url_for('users.logout') }}" class="logout-btn" style="margin-left: 10px; padding: 8px 16px; background: #667eea; color: white; border-radius: 4px; text-decoration: none; font-size: 12px;">Logout</a>
+        {% else %}
+            <a href="{{ url_for('users.login') }}" class="login-btn" style="padding: 8px 16px; background: #667eea; color: white; border-radius: 4px; text-decoration: none; font-size: 12px;">Login</a>
+        {% endif %}
+    </div>
+</nav>
+
+<!-- FLASH MESSAGES -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-messages">
+    {% for category, message in messages %}
+      <div class="flash">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<!-- HERO SLIDER -->
+<div class="hero">
+    <div class="hero-slides" id="slides">
+        <div class="hero-slide">
+            <div class="hero-content">
+                <p class="hero-tag">New Collection</p>
+                <h1 class="hero-title">SPRING<br>SUMMER<br>2026</h1>
+                <a href="{{ url_for('categories.view_categories') }}" class="hero-btn">Shop Now</a>
+            </div>
+        </div>
+        <div class="hero-slide">
+            <div class="hero-content">
+                <p class="hero-tag">Exclusive</p>
+                <h1 class="hero-title">MADE<br>IN<br>PAKISTAN</h1>
+                <a href="#categories" class="hero-btn">Explore</a>
+            </div>
+        </div>
+        <div class="hero-slide">
+            <div class="hero-content">
+                <p class="hero-tag">Limited Time</p>
+                <h1 class="hero-title">END OF<br>SEASON<br>SALE</h1>
+                <a href="#" class="hero-btn">View Sale</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero-nav">
+        <button onclick="prevSlide()">&#8592;</button>
+        <button onclick="nextSlide()">&#8594;</button>
+    </div>
+
+    <div class="hero-dots">
+        <div class="dot active" onclick="goToSlide(0)"></div>
+        <div class="dot" onclick="goToSlide(1)"></div>
+        <div class="dot" onclick="goToSlide(2)"></div>
+    </div>
+</div>
+
+{% if is_filtered and selected_category %}
+<div class="section">
+    <div class="section-header">
+        <h2 class="section-title">{{ selected_category.name }}</h2>
+        <a href="{{ url_for('categories.home') }}" class="section-link">Back to Home →</a>
+    </div>
+{% endif %}
+{% if children %}
+    <!-- show subcategories -->
+
+    <div class="categories-image-grid">
+        {% for child in children %}
+        <a href="{{ url_for('categories.view_category', id=child.id) }}" class="category-img-card">
+            <div class="img-placeholder"></div>
+            <div class="category-img-label">
+                <span>{{ child.name }}</span>
+                <small>Shop Now →</small>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+
+{% elif products %}
+    <!-- 🔥 SHOW PRODUCTS HERE -->
+
+    <div class="products-grid">
+        {% for product in products %}
+            {% set variants = product.products_variants %}
+            {% set first_variant = variants|first %}
+
+            {% if first_variant and first_variant.product_images %}
+                {% for img in first_variant.product_images %}
+                    {% if img.image_url %}
+                    <a href="{{ url_for('products.view_product', id=product.id) }}" class="category-img-card">
+                        <img src="{{ img.image_url | normalize_image_url }}" alt="{{ product.product_name }}">
+
+                        <div class="category-img-label">
+                            <span>{{ product.product_name }}</span>
+                            <small>{{ product.gender }}</small>
+                        </div>
+                    </a>
+                    {% endif %}
+                {% endfor %}
+            {% else %}
+                <a href="{{ url_for('products.view_product', id=product.id) }}" class="category-img-card">
+                    <div class="img-placeholder"></div>
+
+                    <div class="category-img-label">
+                        <span>{{ product.product_name }}</span>
+                        <small>{{ product.gender }}</small>
+                    </div>
+                </a>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+{% else %}
+    <div class="empty-state">
+        <h3>No Products Found</h3>
+        <p>There are no products in this category.</p>
+    </div>
+{% endif %}
+
+<!-- SHOP BY CATEGORY — Engine Style -->
+<div class="section" id="categories">
+    <div class="section-header">
+        <h2 class="section-title">Shop by Category</h2>
+        <a href="{{ url_for('categories.view_categories') }}" class="section-link">View All →</a>
+    </div>
+
+    {% if categories %}
+    <div class="categories-image-grid">
+        {% for category in categories %}
+        {% if not category.parent_id %}
+        <a href="{{ url_for('categories.view_category', id=category.id) }}" class="category-img-card">
+            <div class="img-placeholder"></div>
+            <div class="category-img-label">
+                <span>{{ category.name }}</span>
+                <small>Shop Now →</small>
+            </div>
+        </a>
+        {% endif %}
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h3>No categories yet</h3>
+        <p>Categories will appear here once added.</p>
+    </div>
+    {% endif %}
+</div>
+ 
+
+<!-- PROMO BANNER -->
+<div class="banner">
+    <div>
+        <h2>New Arrivals</h2>
+        <p>FRESH STYLES, EVERY WEEK</p>
+    </div>
+    <a href="#" class="banner-btn">Shop Now</a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+    <div class="footer-grid">
+        <div>
+            <span class="footer-logo">ENGINE</span>
+            <p class="footer-desc">Pakistan's leading western wear brand. Quality clothing for every occasion.</p>
+        </div>
+        <div>
+            <h4>Shop</h4>
+            {% for category in categories %}
+            {% if not category.parent_id %}
+            <a href="{{ url_for('categories.view_category', id=category.id) }}">{{ category.name }}</a>
+            {% endif %}
+            {% endfor %}
+        </div>
+        <div>
+            <h4>Help</h4>
+            <a href="#">Size Guide</a>
+            <a href="#">Shipping Info</a>
+            <a href="#">Returns</a>
+            <a href="#">Contact Us</a>
+        </div>
+        <div>
+            <h4>Account</h4>
+            <a href="#">My Orders</a>
+            <a href="#">Wishlist</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        &copy; 2026 ENGINE. ALL RIGHTS RESERVED.
+    </div>
+</footer>
+
+<script>
+    let current = 0;
+    const slides = document.getElementById('slides');
+    const dots = document.querySelectorAll('.dot');
+    const total = 3;
+
+    function updateSlider() {
+        slides.style.transform = `translateX(-${current * 100}%)`;
+        dots.forEach((d, i) => d.classList.toggle('active', i === current));
+    }
+
+    function nextSlide() { current = (current + 1) % total; updateSlider(); }
+    function prevSlide() { current = (current - 1 + total) % total; updateSlider(); }
+    function goToSlide(n) { current = n; updateSlider(); }
+
+    // Dropdown toggle functions
+    function toggleDropdown(element) {
+        // Close other dropdowns first
+        document.querySelectorAll('.dropdown').forEach(d => {
+            if (d !== element.parentElement.querySelector('.dropdown')) {
+                d.style.display = 'none';
+            }
+        });
+        
+        const dropdown = element.parentElement.querySelector('.dropdown');
+        if (dropdown) {
+            dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+        }
+    }
+
+    function toggleSub(element) {
+        const subDropdown = element.nextElementSibling;
+        if (subDropdown && subDropdown.classList.contains('sub-dropdown')) {
+            subDropdown.style.display = subDropdown.style.display === 'none' ? 'block' : 'none';
+        }
+    }
+
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.nav-links li')) {
+            document.querySelectorAll('.dropdown').forEach(d => d.style.display = 'none');
+        }
+    });
+
+    setInterval(nextSlide, 4000);
+</script>
+
+{% include '_chatbot_widget.html' %}
+
+</body>
+</html>

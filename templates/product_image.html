@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Image Saved</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f7fb; margin: 0; padding: 0; }
+        .page { max-width: 700px; margin: 40px auto; background: white; border-radius: 14px; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.08); }
+        h1 { margin-bottom: 16px; color: #222; }
+        p { color: #555; margin-bottom: 20px; }
+        .info { background: #f3f4f6; border-radius: 10px; padding: 18px; }
+        .info strong { display: inline-block; width: 130px; color: #333; }
+        a.btn { display: inline-block; margin-top: 22px; padding: 12px 22px; border-radius: 10px; background: #4f46e5; color: white; text-decoration: none; }
+        img { max-width: 100%; margin-top: 18px; border-radius: 10px; }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <h1>Image saved successfully</h1>
+        <p>The product image has been added. You can view it below or add another one.</p>
+        <div class="info">
+            <p><strong>Variant ID:</strong> {{ add_product_image.p_variants_id }}</p>
+            <p><strong>Image URL:</strong> {{ add_product_image.image_url | normalize_image_url }}</p>
+            <p><strong>Is primary:</strong> {{ add_product_image.is_primary }}</p>
+        </div>
+        <img src="{{ add_product_image.image_url | normalize_image_url }}" alt="Saved image" onerror="this.style.display='none'">
+        <a href="{{ url_for('products.add_product_image') }}" class="btn">Add another image</a>
+        <a href="{{ url_for('products.view_product_images') }}" class="btn" style="background:#10b981; margin-left:10px;">View all images</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Details</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f6fb; margin: 0; padding: 0; }
+        .page { max-width: 780px; margin: 40px auto; padding: 20px; }
+        .card { background: white; border-radius: 18px; box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08); padding: 28px; }
+        h1 { margin: 0 0 14px; color: #111827; }
+        .detail { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 24px; }
+        .field { background: #f8fafc; border-radius: 14px; padding: 18px; }
+        .label { font-size: 13px; color: #6b7280; margin-bottom: 10px; display: block; font-weight: 700; }
+        .value { color: #111827; font-size: 16px; }
+        .btn { margin-top: 28px; display: inline-block; padding: 12px 22px; background: #4338ca; color: white; border-radius: 12px; text-decoration: none; font-weight: 700; }
+        @media (max-width: 640px) { .detail { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="card">
+            <h1>Inventory Details</h1>
+            <div class="detail">
+                <div class="field">
+                    <span class="label">Inventory ID</span>
+                    <span class="value">{{ product_inventory.id }}</span>
+                </div>
+                <div class="field">
+                    <span class="label">Variant ID</span>
+                    <span class="value">{{ product_inventory.p_variants_id }}</span>
+                </div>
+                <div class="field">
+                    <span class="label">Stock Quantity</span>
+                    <span class="value">{{ product_inventory.stock_quantity }}</span>
+                </div>
+            </div>
+            <a href="{{ url_for('products.view_product_inventories') }}" class="btn">Back to Inventory List</a>
+        </div>
+    </div>
+</body>
+</html>

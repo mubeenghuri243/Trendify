@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Variants</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f7fb; margin: 0; padding: 0; }
+        .container { max-width: 1080px; margin: 40px auto; padding: 20px; }
+        header { margin-bottom: 30px; }
+        .header-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 15px; }
+        .header-top h1 { font-size: 28px; color: #1f2937; }
+        .card { background: white; border-radius: 16px; box-shadow: 0 18px 50px rgba(15, 23, 42, 0.08); padding: 28px; margin-bottom: 24px; }
+        .card h2 { font-size: 20px; color: #111827; margin-bottom: 18px; }
+        .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+        .form-group { display: flex; flex-direction: column; }
+        label { font-weight: 600; margin-bottom: 8px; color: #111827; }
+        input, select { padding: 12px 14px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 14px; background: #fff; }
+        textarea { padding: 12px 14px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 14px; min-height: 120px; }
+        .hint { font-size: 13px; color: #6b7280; margin-top: 6px; }
+        .btn-primary { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); color: white; border: none; padding: 12px 20px; border-radius: 10px; cursor: pointer; font-weight: 600; }
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { text-align: left; padding: 14px 16px; border-bottom: 1px solid #e5e7eb; }
+        th { color: #374151; font-weight: 700; }
+        td { color: #4b5563; }
+        .action-link { color: #4f46e5; text-decoration: none; font-weight: 600; }
+        .empty { padding: 45px 20px; text-align: center; color: #6b7280; }
+        @media (max-width: 768px) { .form-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-top">
+                <h1>Product Variants</h1>
+                <a href="{{ url_for('products.view_products') }}" class="action-link">← Back to Products</a>
+            </div>
+            <p style="color:#4b5563; margin-top: 8px;">Create and manage variant records for your products.</p>
+        </header>
+
+        <div class="card">
+            <h2>Add New Variant</h2>
+            <form method="POST" action="{{ url_for('products.add_product_variants') }}">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="product_id">Product</label>
+                        <select id="product_id" name="product_id" required>
+                            <option value="">Select product</option>
+                            {% if products %}
+                                {% for product in products %}
+                                    <option value="{{ product.id }}">{{ product.product_name }}</option>
+                                {% endfor %}
+                            {% endif %}
+                        </select>
+                        <div class="hint">Choose the main product to attach this variant to.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="color">Color</label>
+                        <input type="text" id="color" name="color" placeholder="e.g. Navy Blue" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="size">Size</label>
+                        <input type="text" id="size" name="size" placeholder="e.g. M" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="price">Price</label>
+                        <input type="number" step="0.01" id="price" name="price" placeholder="e.g. 29.99" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sku">SKU</label>
+                        <input type="text" id="sku" name="sku" placeholder="e.g. POLO-BLU-M" required>
+                        <div class="hint">SKU should be unique for each variant.</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <button type="submit" class="btn-primary">Add Variant</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Existing Variants</h2>
+            <div class="table-wrapper">
+                {% if product_variants %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Variant ID</th>
+                                <th>Product ID</th>
+                                <th>Color</th>
+                                <th>Size</th>
+                                <th>Price</th>
+                                <th>SKU</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for variant in product_variants %}
+                                <tr>
+                                    <td>{{ variant.p_variants_id }}</td>
+                                    <td>{{ variant.product_id }}</td>
+                                    <td>{{ variant.color }}</td>
+                                    <td>{{ variant.size }}</td>
+                                    <td>${{ "%.2f"|format(variant.price) }}</td>
+                                    <td>{{ variant.sku }}</td>
+                                    <td>
+                                        <a class="action-link" href="{{ url_for('products.view_product_variant', p_variants_id=variant.p_variants_id) }}">View</a>
+                                        <form action="{{ url_for('products.remove_product_variant', p_variants_id=variant.p_variants_id) }}" method="post" style="display:inline; margin-left:10px;">
+                                            <button type="submit" style="background:#ef4444; color:white; border:none; padding:6px 10px; border-radius:8px; cursor:pointer;">Delete</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <div class="empty">No product variants found yet.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

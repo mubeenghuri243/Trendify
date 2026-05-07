@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Manage Image URLs</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: #f5f7fb; 
+            margin: 0; 
+            padding: 20px;
+        }
+        .page { max-width: 1200px; margin: 0 auto; }
+        h1 { color: #222; margin-bottom: 24px; }
+        .table-wrapper { 
+            background: white; 
+            border-radius: 10px; 
+            padding: 20px; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        table { 
+            width: 100%; 
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+        th { 
+            background: #f3f4f6; 
+            padding: 12px; 
+            text-align: left; 
+            font-weight: 600;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        td { 
+            padding: 12px; 
+            border-bottom: 1px solid #e5e7eb;
+        }
+        tr:hover { background: #f9fafb; }
+        .url-input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .btn-small {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .btn-save {
+            background: #4f46e5;
+            color: white;
+        }
+        .btn-save:hover {
+            background: #4338ca;
+        }
+        .btn-copy {
+            background: #6366f1;
+            color: white;
+        }
+        .btn-copy:hover {
+            background: #4f46e5;
+        }
+        .status { 
+            padding: 8px 12px; 
+            border-radius: 5px; 
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .status.valid { 
+            background: #d1fae5; 
+            color: #065f46;
+        }
+        .status.invalid { 
+            background: #fee2e2; 
+            color: #991b1b;
+        }
+        .thumbnail-preview {
+            width: 60px;
+            height: 60px;
+            background: #f3f4f6;
+            border-radius: 5px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .thumbnail-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: cover;
+        }
+        .info-box {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <h1>🖼️ Admin - Manage Product Image URLs</h1>
+        
+        <div class="info-box">
+            <strong>📌 All Image URLs:</strong> Edit the URL for each product image below. Make sure to use the format: <code>/static/products/filename.webp</code>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div style="background: #d1fae5; border-left: 4px solid #10b981; padding: 12px; margin-bottom: 12px; border-radius: 5px; color: #065f46;">
+                        ✅ {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Preview</th>
+                        <th>Current URL (Database)</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if images %}
+                        {% for img in images %}
+                            <tr>
+                                <td>
+                                    <div class="thumbnail-preview">
+                                        <img src="{{ img.image_url | normalize_image_url }}" alt="thumb" onerror="this.style.display='none'">
+                                    </div>
+                                </td>
+                                <td>
+                                    <form method="POST" style="display: flex; gap: 8px; align-items: center;">
+                                        <input type="hidden" name="image_id" value="{{ img.id }}">
+                                        <input 
+                                            type="text" 
+                                            name="new_url" 
+                                            class="url-input" 
+                                            value="{{ img.image_url }}"
+                                            placeholder="e.g. /static/products/filename.webp"
+                                        >
+                                        <button type="submit" class="btn-small btn-save">✓ Save</button>
+                                    </form>
+                                </td>
+                                <td>
+                                    {% if img.image_url.startswith('/static/') or img.image_url.startswith('http') %}
+                                        <span class="status valid">✓ Valid</span>
+                                    {% else %}
+                                        <span class="status invalid">✗ Needs Fix</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn-small btn-copy" onclick="copyToClipboard('{{ img.image_url | normalize_image_url }}')">📋 Copy</button>
+                                        <form method="POST" action="{{ url_for('products.remove_product_image', id=img.id) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this image?')">
+                                            <button type="submit" class="btn-small" style="background: #dc2626; color: white;">🗑️ Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 24px; color: #999;">
+                                No product images found
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <div style="margin-top: 24px; padding: 12px; background: #f0f9ff; border-radius: 5px; font-size: 13px;">
+            <strong>💡 Tips:</strong>
+            <ul style="margin: 8px 0;">
+                <li>URLs should start with <code>/static/products/</code></li>
+                <li>File names should match exactly (case-sensitive)</li>
+                <li>Spaces in filenames are OK - they'll be URL-encoded automatically</li>
+                <li>Click <strong>Copy</strong> to copy the normalized URL</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('✅ Copied: ' + text);
+            }).catch(() => {
+                alert('Failed to copy');
+            });
+        }
+    </script>
+</body>
+</html>

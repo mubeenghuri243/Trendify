@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products - Trendify</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        /* Breadcrumb Navigation */
+        .breadcrumb {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 20px;
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .breadcrumb a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .breadcrumb a:hover {
+            color: #764ba2;
+        }
+
+        .breadcrumb span {
+            color: #999;
+            margin: 0 5px;
+        }
+
+        .breadcrumb .current {
+            color: #333;
+            font-weight: 600;
+        }
+
+        /* Sidebar + Products Layout */
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        /* Sidebar - Filters & Categories */
+        .sidebar {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .sidebar h3 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .category-list {
+            list-style: none;
+        }
+
+        .category-list li {
+            margin-bottom: 8px;
+        }
+
+        .category-list a {
+            display: block;
+            padding: 10px 12px;
+            color: #666;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .category-list a:hover,
+        .category-list a.active {
+            background-color: #667eea;
+            color: white;
+            padding-left: 20px;
+        }
+
+        .subcategory {
+            margin-left: 15px;
+            margin-top: 5px;
+        }
+
+        /* Products Grid */
+        .products-section h2 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            display: block;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(135deg, #e0e0e0 0%, #f5f5f5 100%);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 10px;
+            padding: 10px;
+            overflow: hidden;
+            align-items: center;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 4px;
+            border: 1px solid rgba(0,0,0,0.08);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .product-info {
+            padding: 15px;
+        }
+
+        .product-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .product-category {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 10px;
+        }
+
+        .product-description {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 12px;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+        }
+
+        .product-gender {
+            font-size: 12px;
+            background: #f0f0f0;
+            padding: 4px 8px;
+            border-radius: 4px;
+            color: #666;
+        }
+
+        .view-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .view-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+            transition: all 0.3s;
+        }
+
+        .delete-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+        }
+
+        /* Empty State */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            }
+
+            header h1 {
+                font-size: 20px;
+            }
+        }
+
+        .back-link {
+            color: white;
+            text-decoration: none;
+            margin-bottom: 15px;
+            display: inline-block;
+            padding: 8px 15px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+
+        .back-link:hover {
+            background: rgba(255,255,255,0.3);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <a href="{{ url_for('categories.home') }}" class="back-link">← Back to Categories</a>
+            <h1>🛍️ Our Products</h1>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Breadcrumb Navigation -->
+        {% if selected_category %}
+        <div class="breadcrumb">
+            <a href="{{ url_for('categories.home') }}">Home</a>
+            <span>/</span>
+            <span class="current">{{ selected_category.name }}</span>
+        </div>
+        {% endif %}
+
+        <div class="content-wrapper">
+            <!-- (Sidebar removed for user-facing listing) -->
+
+            <!-- Products Display -->
+            <main class="products-section">
+                {% if selected_category %}
+                    <h2>Products in {{ selected_category.name }}</h2>
+                {% else %}
+                    <h2>All Products</h2>
+                {% endif %}
+
+                {% if products %}
+                    <div class="products-grid">
+                        {% for product in products %}
+                            {% set variants = product.products_variants %}
+                            {% set first_variant = variants|first %}
+                            {% set img = first_variant.product_images|first if first_variant and first_variant.product_images else None %}
+
+                            <div class="product-card">
+                                <a href="{{ url_for('products.view_product', id=product.id) }}">
+                                    <div class="product-image">
+                                        {% if img and img.image_url %}
+                                            <img src="{{ img.image_url | normalize_image_url }}" alt="{{ product.product_name }}" onerror="this.src='https://via.placeholder.com/250x250?text={{ product.product_name }}'">
+                                        {% else %}
+                                            <img src="https://via.placeholder.com/250x250?text={{ product.product_name }}" alt="{{ product.product_name }}">
+                                        {% endif %}
+                                    </div>
+                                </a>
+                                <div class="product-info">
+                                    <h3 class="product-name">{{ product.product_name }}</h3>
+                                    <p class="product-category">{{ category_map[product.category_id] if category_map.get(product.category_id) else product.category_id }}</p>
+                                    <p class="product-description">{{ product.product_description[:80] }}...</p>
+                                    <div class="product-footer">
+                                        <span class="product-gender">{{ product.gender }}</span>
+                                        <strong style="margin-left:8px; font-size:16px; color:#2b6cb0;">${{ first_variant.price if first_variant and first_variant.price else '0.00' }}</strong>
+                                        <a href="{{ url_for('products.view_product', id=product.id) }}" class="view-btn">View</a>
+                                        <!-- Add to Cart form -->
+                                        {% if first_variant %}
+                                        <form action="{{ url_for('cart.add_cart_items') }}" method="post" style="display:inline;margin-left:8px;">
+                                            <input type="hidden" name="p_variants_id" value="{{ first_variant.p_variants_id }}">
+                                            <input type="hidden" name="quantity" value="1">
+                                            <button type="submit" class="view-btn" style="background:linear-gradient(135deg,#ffd54a,#ff6f61);">Add to Cart</button>
+                                        </form>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <h3>No Products Found</h3>
+                        <p>There are no products in this category yet.</p>
+                    </div>
+                {% endif %}
+            </main>
+        </div>
+    </div>
+</body>
+</html>

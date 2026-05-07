@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Variant Details</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f7fb; margin: 0; padding: 0; }
+        .container { max-width: 860px; margin: 40px auto; padding: 20px; }
+        .card { background: white; border-radius: 16px; box-shadow: 0 18px 50px rgba(15, 23, 42, 0.08); padding: 28px; }
+        h1 { margin-top: 0; margin-bottom: 12px; color: #111827; }
+        .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 24px; }
+        .detail-item { background: #f8fafc; border-radius: 12px; padding: 18px; }
+        .detail-label { display: block; font-size: 13px; font-weight: 700; color: #6b7280; margin-bottom: 8px; }
+        .detail-value { font-size: 16px; color: #111827; }
+        .actions { margin-top: 24px; }
+        .btn { padding: 12px 20px; border-radius: 10px; background: #4f46e5; color: white; text-decoration: none; font-weight: 600; }
+        @media (max-width: 768px) { .detail-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>Variant Details</h1>
+            <p style="color: #4b5563;">Here is the detail view for this product variant.</p>
+
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <span class="detail-label">Variant ID</span>
+                    <span class="detail-value">{{ product_variant.p_variants_id }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Product ID</span>
+                    <span class="detail-value">{{ product_variant.product_id }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Color</span>
+                    <span class="detail-value">{{ product_variant.color }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Size</span>
+                    <span class="detail-value">{{ product_variant.size }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Price</span>
+                    <span class="detail-value">${{ "%.2f"|format(product_variant.price) }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">SKU</span>
+                    <span class="detail-value">{{ product_variant.sku }}</span>
+                </div>
+            </div>
+
+            <div class="actions">
+                <a href="{{ url_for('products.view_product_variants') }}" class="btn">Back to Variants</a>
+                <form action="{{ url_for('products.remove_product_variant', p_variants_id=product_variant.p_variants_id) }}" method="post" style="display:inline; margin-left:12px;">
+                    <button type="submit" class="btn" style="background:#ef4444; color:white;">Delete Variant</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details - Trendify</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" integrity="sha384-9ndCyUa6mY5Q8mH+6MtFELj6kSr1pi1M7U7fC+2F4uqcDqKhqF3Adz8ABYy1TtYB" crossorigin="anonymous">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .back-link {
+            color: white;
+            text-decoration: none;
+            margin-bottom: 15px;
+            display: inline-block;
+            padding: 8px 15px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+
+        .back-link:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Breadcrumb */
+        .breadcrumb {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 30px;
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .breadcrumb a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .breadcrumb a:hover {
+            color: #764ba2;
+        }
+
+        .breadcrumb span {
+            color: #999;
+            margin: 0 5px;
+        }
+
+        .breadcrumb .current {
+            color: #333;
+            font-weight: 600;
+        }
+
+        /* Product Layout */
+        .product-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Product Image */
+        .product-image-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .main-image {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(135deg, #e0e0e0 0%, #f5f5f5 100%);
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .main-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .thumbnail-gallery {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .thumbnail {
+            width: 100%;
+            height: 80px;
+            background: #f5f5f5;
+            border-radius: 6px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .thumbnail:hover {
+            border-color: #667eea;
+        }
+
+        .thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Product Info */
+        .product-info-section h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .product-meta {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .meta-label {
+            font-size: 12px;
+            color: #999;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .meta-value {
+            font-size: 16px;
+            color: #333;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .product-description {
+            margin-bottom: 20px;
+            line-height: 1.6;
+            color: #666;
+        }
+
+        .product-description h3 {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        /* Variants Section */
+        .variants-section {
+            margin-bottom: 30px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .variant-group {
+            margin-bottom: 20px;
+        }
+
+        .variant-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            display: block;
+            text-transform: uppercase;
+        }
+
+        .variant-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .variant-option {
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .variant-option:hover {
+            border-color: #667eea;
+            background: #f9f9f9;
+        }
+
+        .variant-option.selected {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+
+        /* Pricing */
+        .pricing-section {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .price {
+            font-size: 32px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .stock-status {
+            font-size: 14px;
+            color: #27ae60;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .stock-status.out-of-stock {
+            color: #e74c3c;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+            border: 2px solid #ddd;
+        }
+
+        .btn-secondary:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        /* Instructions */
+        .instructions-section {
+            background: #f0f4ff;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+            border-radius: 6px;
+            margin-top: 30px;
+        }
+
+        .instructions-section h3 {
+            font-size: 14px;
+            color: #667eea;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .instructions-section p {
+            color: #555;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        /* Related Info Card */
+        .info-card {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #856404;
+        }
+
+        .variant-details {
+            margin-top: 24px;
+        }
+
+        .variant-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        .variant-table th,
+        .variant-table td {
+            text-align: left;
+            padding: 12px 14px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .variant-table th {
+            background: #f9fafb;
+            font-weight: 700;
+            color: #374151;
+        }
+
+        .variant-table tr:hover {
+            background: #f8fafc;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .product-wrapper {
+                grid-template-columns: 1fr;
+                padding: 20px;
+            }
+
+            .product-image-section {
+                order: -1;
+            }
+
+            .main-image {
+                height: 300px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            header h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <a href="{{ url_for('products.view_products') }}" class="back-link">← Back to Products</a>
+            <h1>Product Details</h1>
+        </div>
+    </header>
+
+    <div class="container">
+        {% if product %}
+            <!-- Breadcrumb -->
+            <div class="breadcrumb">
+                <a href="{{ url_for('categories.home') }}">Home</a>
+                <span>/</span>
+                <a href="{{ url_for('products.view_products') }}">Products</a>
+                <span>/</span>
+                <span class="current">{{ product.product_name }}</span>
+            </div>
+
+            <div class="product-wrapper">
+                <!-- Product Images -->
+                <div class="product-image-section">
+                    {% set first_variant = product.products_variants|first %}
+                    {% set primary_image = None %}
+                    {% set all_images = [] %}
+                    
+                    {% if first_variant and first_variant.product_images %}
+                        {% for img in first_variant.product_images %}
+                            {% if img.is_primary %}
+                                {% set primary_image = img %}
+                            {% endif %}
+                            {% set _ = all_images.append(img) %}
+                        {% endfor %}
+                    {% endif %}
+                    
+                    {% if primary_image is none and all_images %}
+                        {% set primary_image = all_images[0] %}
+                    {% endif %}
+                    
+                    <div class="main-image">
+                        {% if primary_image and primary_image.image_url %}
+                            <img src="{{ primary_image.image_url | normalize_image_url }}" 
+                                 alt="{{ product.product_name }}" 
+                                 onerror="this.src='https://via.placeholder.com/400x400?text={{ product.product_name }}'" 
+                                 id="mainImage">
+                        {% else %}
+                            <img src="https://via.placeholder.com/400x400?text={{ product.product_name }}" 
+                                 alt="{{ product.product_name }}" 
+                                 id="mainImage">
+                        {% endif %}
+                    </div>
+                    
+                    <div class="thumbnail-gallery">
+                        {% if all_images %}
+                            {% for img in all_images[:4] %}
+                                <div class="thumbnail">
+                                    <img src="{{ img.image_url | normalize_image_url }}" alt="View" 
+                                         onclick="changeImage(this.src)"
+                                         onerror="this.src='https://via.placeholder.com/80x80?text=Image'">
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="thumbnail">
+                                <img src="https://via.placeholder.com/80x80?text=View1" alt="View 1" 
+                                     onclick="changeImage(this.src)">
+                            </div>
+                            <div class="thumbnail">
+                                <img src="https://via.placeholder.com/80x80?text=View2" alt="View 2" 
+                                     onclick="changeImage(this.src)">
+                            </div>
+                            <div class="thumbnail">
+                                <img src="https://via.placeholder.com/80x80?text=View3" alt="View 3" 
+                                     onclick="changeImage(this.src)">
+                            </div>
+                            <div class="thumbnail">
+                                <img src="https://via.placeholder.com/80x80?text=View4" alt="View 4" 
+                                     onclick="changeImage(this.src)">
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Product Information -->
+                <div class="product-info-section">
+                    <h1>{{ product.product_name }}</h1>
+                    
+                    <div class="product-meta">
+                        <div class="meta-item">
+                            <span class="meta-label">Gender</span>
+                            <span class="meta-value">{{ product.gender|upper }}</span>
+                        </div>
+                        {% if is_admin %}
+                        <div class="meta-item">
+                            <span class="meta-label">Category</span>
+                            <span class="meta-value">{{ category.name if category else 'N/A' }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Brand</span>
+                            <span class="meta-value">{{ product.brand_id or 'N/A' }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Variants Section -->
+                    {% if product.products_variants %}
+                        <div class="variants-section">
+                            {% set colors = {} %}
+                            {% set sizes = {} %}
+                            
+                            {% for variant in product.products_variants %}
+                                {% if variant.color not in colors %}
+                                    {% set _ = colors.update({variant.color: variant}) %}
+                                {% endif %}
+                                {% if variant.size not in sizes %}
+                                    {% set _ = sizes.update({variant.size: variant}) %}
+                                {% endif %}
+                            {% endfor %}
+                            
+                            <div class="variant-group">
+                                <label class="variant-label">Color</label>
+                                <div class="variant-options">
+                                    {% for color in colors.keys() %}
+                                        <div class="variant-option {% if loop.first %}selected{% endif %}" 
+                                             onclick="selectVariant('color', this, '{{ color }}')">
+                                            {{ color }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <div class="variant-group">
+                                <label class="variant-label">Size</label>
+                                <div class="variant-options">
+                                    {% for size in sizes.keys() %}
+                                        <div class="variant-option {% if loop.first %}selected{% endif %}" 
+                                             onclick="selectVariant('size', this, '{{ size }}')">
+                                            {{ size }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="variant-details">
+                            <h3>Available Variants</h3>
+                            <table class="variant-table">
+                                <thead>
+                                    <tr>
+                                        <th>Color</th>
+                                        <th>Size</th>
+                                        <th>Price</th>
+                                        <th>SKU</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for variant in product.products_variants %}
+                                        <tr>
+                                            <td>{{ variant.color }}</td>
+                                            <td>{{ variant.size }}</td>
+                                            <td>${{ "%.2f"|format(variant.price) }}</td>
+                                            <td>{{ variant.sku }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% endif %}
+
+                    <!-- Pricing Section -->
+                    <div class="pricing-section">
+                        {% set first_variant_price = first_variant.price if first_variant else 0 %}
+                        {% set first_variant_inventory = first_variant.product_inventory[0].stock_quantity if first_variant and first_variant.product_inventory else 0 %}
+                        
+                        <div class="price">${{ "%.2f"|format(first_variant_price) }}</div>
+                        
+                        {% if first_variant_inventory and first_variant_inventory|int > 0 %}
+                            <div class="stock-status">✓ In Stock ({{ first_variant_inventory }} available)</div>
+                        {% else %}
+                            <div class="stock-status out-of-stock">✗ Out of Stock</div>
+                        {% endif %}
+                        
+                        <div class="info-card">
+                            Free shipping on orders over $50 • Easy 30-day returns
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="product-description">
+                        <h3>Description</h3>
+                        <p>{{ product.product_description }}</p>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <form action="{{ url_for('cart.add_cart_items') }}" method="POST" class="mb-3">
+                        <input type="hidden" name="cart_id" value="{{ session.get('cart_id', '') }}">
+                        <input type="hidden" id="p_variants_id_input" name="p_variants_id" value="{{ first_variant.p_variants_id if first_variant else '' }}">
+                        <div class="row g-3 align-items-center mb-3">
+                            <div class="col-auto">
+                                <label for="cart_quantity" class="form-label">Quantity</label>
+                                <input type="number" id="cart_quantity" name="quantity" class="form-control" value="1" min="1" style="width: 100px;">
+                            </div>
+                        </div>
+                        <div class="action-buttons">
+                            <button type="submit" class="btn btn-primary">🛒 Add to Cart</button>
+                            <button type="button" class="btn btn-secondary" onclick="addToWishlist()">❤️ Add to Wishlist</button>
+                        </div>
+                    </form>
+                    {% if is_admin %}
+                    <form action="{{ url_for('products.remove_product', id=product.id) }}" method="post" style="display:inline; margin-left:10px;">
+                        <button type="submit" class="btn btn-secondary" style="background:#ef4444; color:#fff;" onclick="return confirm('Delete this product? This action cannot be undone.')">🗑️ Delete</button>
+                    </form>
+                    {% endif %}
+
+                    <!-- Care Instructions -->
+                    <div class="instructions-section">
+                        <h3>Care Instructions</h3>
+                        <p>{{ product.core_instructions }}</p>
+                    </div>
+                </div>
+            </div>
+
+        {% else %}
+            <div style="text-align: center; padding: 60px 20px; background: white; border-radius: 8px;">
+                <h2>Product Not Found</h2>
+                <p style="color: #999; margin-top: 10px;">The product you're looking for doesn't exist.</p>
+                <a href="{{ url_for('products.view_products') }}" style="color: #667eea; text-decoration: none; font-weight: 600; margin-top: 20px; display: inline-block;">
+                    ← Back to Products
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        function changeImage(src) {
+            document.getElementById('mainImage').src = src;
+        }
+
+        const variantMap = {
+            {% for variant in product.products_variants %}
+            "{{ variant.color }}||{{ variant.size }}": "{{ variant.p_variants_id }}",{% endfor %}
+        };
+
+        let selectedColor = "{{ first_variant.color if first_variant else '' }}";
+        let selectedSize = "{{ first_variant.size if first_variant else '' }}";
+
+        function selectVariant(type, element, value) {
+            element.parentElement.querySelectorAll('.variant-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            if (type === 'color') {
+                selectedColor = value;
+            } else {
+                selectedSize = value;
+            }
+            updateVariantInput();
+        }
+
+        function updateVariantInput() {
+            const input = document.getElementById('p_variants_id_input');
+            if (!input) return;
+            const key = `${selectedColor}||${selectedSize}`;
+            if (variantMap[key]) {
+                input.value = variantMap[key];
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updateVariantInput();
+        });
+
+        function addToWishlist() {
+            alert('❤️ Added to wishlist!');
+            // Add your wishlist logic here
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Product</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .box {
+            background: white;
+            padding: 25px;
+            width: 400px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px #ccc;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #5563d5;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>Add New Product</h2>
+
+    <form method="POST">
+
+        <label>Product Name</label>
+        <input type="text" name="product_name" required>
+
+        <label>Category</label>
+        <select name="category_id" required>
+            <option value="">Select Category</option>
+            {% for category_id, category_label in categories %}
+                <option value="{{ category_id }}">{{ category_label }}</option>
+            {% endfor %}
+        </select>
+
+      
+
+        <label>Description</label>
+        <textarea name="product_description"></textarea>
+
+        <label>Core Instructions</label>
+        <textarea name="core_instructions"></textarea>
+
+        <label>Gender</label>
+        <select name="gender">
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="kids">Kids</option>
+        </select>
+
+        <button type="submit">Add Product</button>
+
+    </form>
+</div>
+
+</body>
+</html>
