@@ -13,6 +13,7 @@ from flask import request, jsonify
 from src.routes.chatbot import user_query_answer
 from src.routes.chatbot import chatbot_bp
 from src.routes.products2 import products2_bp
+from src.routes.admin import admin_bp
 
 # from src.models import Users, Categories , Products , Products_variants , Product_image , Product_inventory , Cart , Cart_items , Orders , Order_items , Payments , Addresses , Brands, Reviews , Wishlist,Coupons
 from src.models import *
@@ -28,8 +29,7 @@ app.register_blueprint(payments_bp)
 app.register_blueprint(order_bp)
 app.register_blueprint(chatbot_bp)
 app.register_blueprint(products2_bp)
-
-
+app.register_blueprint(admin_bp)
 
 with app.app_context():
     db.create_all()
@@ -53,13 +53,13 @@ def inject_cart_count():
 
 @app.route("/qa_page", methods=['POST'])
 def qa_page():
-    question=request.form.get("question")
+    question = request.form.get("question")
     if not question:
-        return (f"error:question is required ")
+        return jsonify({"error": "question is required"})
     try:
-        return jsonify({'Resonse': user_query_answer(question)})
+        return jsonify({"Response": user_query_answer(question)})
     except Exception as e:
-        return jsonify({'error:{e}'})
+        return jsonify({"error": str(e)})
     
  
         

@@ -57,6 +57,13 @@ class Products_variants(db.Model):
         lazy=True,
         cascade="all, delete-orphan"
         )
+    cart_items = db.relationship(
+        "Cart_items",
+        back_populates="variant",
+        lazy=True,
+        cascade="all, delete-orphan",
+        foreign_keys="Cart_items.p_variants_id"
+        )
 
 
 class Product_image(db.Model):
@@ -84,9 +91,14 @@ class Cart_items(db.Model):
     id=db.Column(db.String(36), primary_key=True)
     cart_id=db.Column(db.String(36), db.ForeignKey('cart.id') , nullable=False)
     p_variants_id=db.Column(db.String(36), db.ForeignKey('products_variants.p_variants_id') ,nullable=False)
-    variant = db.relationship("Products_variants", backref="cart_items", lazy=True)
     quantity=db.Column(db.Integer , nullable=False)
     created_at=db.Column(db.DateTime , default=datetime.utcnow)
+    variant = db.relationship(
+        "Products_variants",
+        back_populates="cart_items",
+        foreign_keys=[p_variants_id],
+        lazy="joined"
+    )
     
 class Orders(db.Model):
     __tablename__="orders"

@@ -201,8 +201,12 @@
                         <h4>{{ category.name }}</h4>
                         {% for sub in sub_cats %}
                         <div class="dropdown-item">
-                            <a href="#" onclick="toggleSub(this)">{{ sub.name }}</a>
                             {% set sub_sub_cats = categories | selectattr('parent_id', 'equalto', sub.id) | list %}
+                            {% if sub_sub_cats %}
+                            <a href="#" onclick="toggleSub(this); return false;">{{ sub.name }}</a>
+                            {% else %}
+                            <a href="{{ url_for('categories.view_category', id=sub.id) }}">{{ sub.name }}</a>
+                            {% endif %}
                             {% if sub_sub_cats %}
                             <ul class="sub-dropdown">
                                 {% for sub_sub in sub_sub_cats %}
@@ -398,12 +402,12 @@
     <div class="empty-cart">
         <h2>Your cart is empty</h2>
         <p>Add a product from the product detail page to see it here.</p>
-        <a href="{{ url_for('products.view_products') }}" class="btn btn-success">Browse Products</a>
+        <a href="{{ url_for('products.get_all_products') }}" class="btn btn-success">Browse Products</a>
     </div>
     {% endif %}
 
     <div style="margin-top: 20px;">
-        <a href="{{ url_for('products.view_products') }}" class="btn btn-secondary" style="margin-right: 10px;">Continue Shopping</a>
+        <a href="{{ url_for('products.get_all_products') }}" class="btn btn-secondary" style="margin-right: 10px;">Continue Shopping</a>
         <a href="{{ url_for('cart.add_cart_items') }}" class="btn btn-secondary">Manage Cart Items</a>
     </div>
 </div>

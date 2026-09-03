@@ -8,6 +8,7 @@ from src.models import Products
 from src.models import Products_variants
 from src.models import Product_image
 from src.models import Product_inventory
+from src.models import Cart_items, Order_items
 
 
 def build_category_tree(categories):
@@ -52,7 +53,7 @@ def add_products():
            )
            db.session.add(product)
            db.session.commit()
-           return redirect(url_for("products.view_products"))
+           return redirect(url_for("products.get_all_products"))
         categories=db.session.execute(db.select(Categories)).scalars().all()
         ordered_categories = build_category_tree(categories)
         return render_template("add_products.html"  , categories=ordered_categories)
@@ -106,11 +107,28 @@ def remove_product(id):
         return redirect(url_for("categories.home"))
     try:
         single_product=db.get_or_404(Products, id)
+        
+        # Delete cart items referencing this product's variants first
+        for variant in single_product.products_variants:
+            db.session.execute(
+                db.delete(Cart_items).where(Cart_items.p_variants_id == variant.p_variants_id)
+            )
+        
+        # Delete order items referencing this product's variants
+        for variant in single_product.products_variants:
+            db.session.execute(
+                db.delete(Order_items).where(Order_items.p_variants_id == variant.p_variants_id)
+            )
+        
+        # Now delete the product (cascades delete variants, images, inventory)
         db.session.delete(single_product)
         db.session.commit()
+        flash("Product deleted successfully!", "success")
         return redirect(url_for("products.get_all_products"))
     except Exception as e:
-        return (f"error:{e}")
+        db.session.rollback()
+        flash(f"Error deleting product: {e}", "error")
+        return redirect(url_for("products.get_all_products"))
 
 
 @products_bp.route("/filter_product_by_gender/<string:gender_value>" , methods=["GET"])

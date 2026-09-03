@@ -398,7 +398,7 @@
 <body>
     <header>
         <div class="container">
-            <a href="{{ url_for('products.view_products') }}" class="back-link">← Back to Products</a>
+            <a href="{{ url_for('products.get_all_products') }}" class="back-link">← Back to Products</a>
             <h1>Product Details</h1>
         </div>
     </header>
@@ -409,7 +409,7 @@
             <div class="breadcrumb">
                 <a href="{{ url_for('categories.home') }}">Home</a>
                 <span>/</span>
-                <a href="{{ url_for('products.view_products') }}">Products</a>
+                <a href="{{ url_for('products.get_all_products') }}">Products</a>
                 <span>/</span>
                 <span class="current">{{ product.product_name }}</span>
             </div>
@@ -620,7 +620,7 @@
             <div style="text-align: center; padding: 60px 20px; background: white; border-radius: 8px;">
                 <h2>Product Not Found</h2>
                 <p style="color: #999; margin-top: 10px;">The product you're looking for doesn't exist.</p>
-                <a href="{{ url_for('products.view_products') }}" style="color: #667eea; text-decoration: none; font-weight: 600; margin-top: 20px; display: inline-block;">
+                <a href="{{ url_for('products.get_all_products') }}" style="color: #667eea; text-decoration: none; font-weight: 600; margin-top: 20px; display: inline-block;"></a>
                     ← Back to Products
                 </a>
             </div>

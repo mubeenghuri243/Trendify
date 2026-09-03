@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard — Trendify</title>
+    <style>
+        :root {
+            --bg: #f5f7fb;
+            --surface: #ffffff;
+            --surface-alt: #eef2ff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --primary: #4f46e5;
+            --primary-soft: #eef2ff;
+            --border: #dbeafe;
+            --danger: #ef4444;
+            --success: #16a34a;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .page-wrapper {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background: #111827;
+            color: #e5e7eb;
+            padding: 28px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .sidebar .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .sidebar .brand span {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            background: rgba(99, 102, 241, 0.22);
+            border-radius: 12px;
+        }
+
+        .sidebar nav {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sidebar a {
+            color: #d1d5db;
+            text-decoration: none;
+            padding: 14px 16px;
+            border-radius: 12px;
+            transition: background 0.2s ease, color 0.2s ease;
+            font-weight: 500;
+        }
+
+        .sidebar a.active,
+        .sidebar a:hover {
+            background: rgba(79, 70, 229, 0.14);
+            color: #eff6ff;
+        }
+
+        .sidebar .section-title {
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.15em;
+            color: #9ca3af;
+            margin-top: 18px;
+        }
+
+        .main {
+            padding: 28px 36px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 32px;
+        }
+
+        .topbar h1 {
+            font-size: 30px;
+            margin: 0;
+        }
+
+        .topbar .secondary {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 32px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 24px;
+            box-shadow: 0 16px 40px rgba(15, 23, 42, 0.04);
+        }
+
+        .card h2 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        .card p {
+            margin: 12px 0 0;
+            color: var(--muted);
+        }
+
+        .section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 28px;
+            margin-bottom: 32px;
+        }
+
+        .section h2 {
+            margin: 0 0 18px;
+            font-size: 22px;
+        }
+
+        .section-grid {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 24px;
+        }
+
+        .section-grid.wide {
+            grid-template-columns: 1fr;
+        }
+
+        .form-group {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 14px 16px;
+            font-size: 14px;
+            color: var(--text);
+            background: #f9fafb;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 14px;
+            padding: 13px 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f3f4ff;
+            color: var(--text);
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 720px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 16px 18px;
+            border-bottom: 1px solid #eef2ff;
+            font-size: 14px;
+        }
+
+        th {
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-weight: 700;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .badge-primary {
+            background: rgba(79, 70, 229, 0.12);
+            color: var(--primary);
+        }
+
+        .badge-muted {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        .image-thumb {
+            width: 84px;
+            height: 84px;
+            border-radius: 16px;
+            object-fit: cover;
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+        }
+
+        .notice {
+            padding: 16px 18px;
+            border-radius: 18px;
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            color: var(--muted);
+            margin-bottom: 18px;
+            font-size: 14px;
+        }
+
+        .flash {
+            margin-bottom: 18px;
+            padding: 16px 18px;
+            border-radius: 18px;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .flash.success {
+            background: #ecfdf5;
+            border: 1px solid #bbf7d0;
+            color: #14532d;
+        }
+
+        .flash.error {
+            background: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: #7f1d1d;
+        }
+
+        @media (max-width: 1100px) {
+            .page-wrapper {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .section-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 780px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: space-between;
+            }
+            .sidebar nav {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+            .sidebar a {
+                flex: 1 1 calc(50% - 8px);
+                text-align: center;
+            }
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-wrapper">
+        <aside class="sidebar">
+            <div class="brand">
+                <span>🛍️</span>
+                <div>Trendify Admin</div>
+            </div>
+
+            <div class="section-title">Navigation</div>
+            <nav>
+                <a href="#overview" class="active">Dashboard</a>
+                <a href="#categories">Categories</a>
+                <a href="#products">Products</a>
+                <a href="{{ url_for('order.view_orders') }}">Orders</a>
+                <a href="#users">Users</a>
+            </nav>
+        </aside>
+
+        <main class="main">
+            <div class="topbar">
+                <div>
+                    <h1>Admin Dashboard</h1>
+                    <p class="secondary">Manage categories, products, orders, and store insights from one page.</p>
+                </div>
+                <div class="actions">
+                    <a href="{{ url_for('users.logout') }}" class="btn btn-secondary">Logout</a>
+                    <a href="{{ url_for('categories.home') }}" class="btn btn-primary">Preview Store</a>
+                </div>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <section id="overview" class="stats-grid">
+                <div class="card">
+                    <h2>{{ total_products }}</h2>
+                    <p>Total Products</p>
+                </div>
+                <div class="card">
+                    <h2>{{ total_categories }}</h2>
+                    <p>Total Categories</p>
+                </div>
+                <div class="card">
+                    <h2>{{ total_orders }}</h2>
+                    <p>Total Orders</p>
+                </div>
+                <div class="card">
+                    <h2>{{ total_users }}</h2>
+                    <p>Total Users</p>
+                </div>
+            </section>
+
+            <section id="categories" class="section">
+                <h2>Categories</h2>
+                <div class="section-grid">
+                    <div>
+                        <div class="notice">Quickly add a category and organize your catalog with parent-child relationships.</div>
+                        <form method="POST" action="{{ url_for('admin.dashboard') }}#categories">
+                            <input type="hidden" name="form_type" value="add_category">
+                            <div class="form-group">
+                                <label>Category Name</label>
+                                <input type="text" name="category_name" placeholder="Example: Men" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Category Slug</label>
+                                <input type="text" name="category_slug" placeholder="Example: men">
+                            </div>
+                            <div class="form-group">
+                                <label>Parent Category</label>
+                                <select name="parent_id">
+                                    <option value="">Top-level category</option>
+                                    {% for category_id, category_label in ordered_categories %}
+                                        <option value="{{ category_id }}">{{ category_label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Add Category</button>
+                        </form>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Slug / Parent</th>
+                                    <th>Products</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for category in categories %}
+                                    <tr>
+                                        <td>{{ category.name }}</td>
+                                        <td>{{ category.slug }}<br><span class="badge badge-muted">{{ category_parent_map.get(category.parent_id, 'Root') if category.parent_id else 'Root' }}</span></td>
+                                        <td class="badge badge-primary">{{ category_counts.get(category.id, 0) }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="products" class="section">
+                <h2>Products</h2>
+                <div class="section-grid">
+                    <div>
+                        <div class="notice">Use one form to create a full product with its first variant, stock, and image.</div>
+                        <form method="POST" action="{{ url_for('admin.dashboard') }}#products">
+                            <input type="hidden" name="form_type" value="add_product">
+                            <div class="form-group">
+                                <label>Product Name</label>
+                                <input type="text" name="product_name" placeholder="Driftwood Jacket" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Category</label>
+                                <select name="product_category_id" required>
+                                    <option value="">Choose category</option>
+                                    {% for category_id, category_label in ordered_categories %}
+                                        <option value="{{ category_id }}">{{ category_label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Description</label>
+                                <textarea name="product_description" placeholder="Describe the product benefits and fit." required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Core Instructions</label>
+                                <textarea name="core_instructions" placeholder="How to use or style this product." required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Gender</label>
+                                <select name="gender" required>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                    <option value="kids">Kids</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Variant Color</label>
+                                <input type="text" name="variant_color" placeholder="Blue, Black, Red" required>
+                            </div>
+                            <div class="input-row">
+                                <div class="form-group">
+                                    <label>Variant Size</label>
+                                    <input type="text" name="variant_size" placeholder="S, M, L, XL" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Variant Price</label>
+                                    <input type="number" step="0.01" min="0" name="variant_price" placeholder="79.99" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>SKU</label>
+                                <input type="text" name="variant_sku" placeholder="Leave empty to auto-generate">
+                            </div>
+                            <div class="form-group">
+                                <label>Stock Quantity</label>
+                                <input type="number" min="0" name="stock_quantity" placeholder="12" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Image URL</label>
+                                <input type="text" name="image_url" placeholder="/static/products/example.jpg" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Primary Image</label>
+                                <select name="is_primary">
+                                    <option value="True">Yes</option>
+                                    <option value="False">No</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Create Product</button>
+                        </form>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Category</th>
+                                    <th>Gender</th>
+                                    <th>Variants</th>
+                                    <th>Price</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for product in products %}
+                                    <tr>
+                                        <td>
+                                            <div style="display:flex; gap:12px; align-items:center;">
+                                                {% if product.image_url %}
+                                                    <img class="image-thumb" src="{{ product.image_url }}" alt="{{ product.name }}">
+                                                {% else %}
+                                                    <div class="image-thumb"></div>
+                                                {% endif %}
+                                                <div>
+                                                    <strong>{{ product.name }}</strong>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>{{ product.category_name }}</td>
+                                        <td><span class="badge badge-muted">{{ product.gender }}</span></td>
+                                        <td><span class="badge badge-primary">{{ product.variant_count }}</span></td>
+                                        <td>{{ product.featured_price }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="users" class="section">
+                <h2>Users</h2>
+                <div class="notice">Current admin: <strong>{{ current_user_id }}</strong>. Use the profile page to view or update account settings.</div>
+                <div class="actions">
+                    <a href="{{ url_for('users.user_profile', id=current_user_id) }}" class="btn btn-secondary">Open Profile</a>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const sidebarLinks = document.querySelectorAll('.sidebar a[href^="#"]');
+        sidebarLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                sidebarLinks.forEach(item => item.classList.remove('active'));
+                link.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
